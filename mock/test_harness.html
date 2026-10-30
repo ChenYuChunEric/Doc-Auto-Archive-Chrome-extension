@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>臺北市電子公文系統 - 待結案 (本地模擬測試頁面)</title>
+  <style>
+    body {
+      font-family: "Microsoft JhengHei", Arial, sans-serif;
+      margin: 0;
+      padding: 20px;
+      background-color: #f0f2f5;
+      color: #333;
+    }
+    .header-bar {
+      background-color: #0d47a1;
+      color: white;
+      padding: 12px 20px;
+      border-radius: 6px;
+      margin-bottom: 15px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .header-bar h1 {
+      margin: 0;
+      font-size: 18px;
+    }
+    .mock-notice {
+      background-color: #fff3cd;
+      color: #856404;
+      border: 1px solid #ffeeba;
+      padding: 10px 15px;
+      border-radius: 6px;
+      margin-bottom: 15px;
+      font-size: 13px;
+    }
+    .toolbar {
+      background: white;
+      padding: 10px 15px;
+      border-radius: 6px;
+      margin-bottom: 15px;
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+    }
+    .btn {
+      padding: 6px 14px;
+      border-radius: 4px;
+      border: 1px solid #ccc;
+      background: #f8f9fa;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: bold;
+    }
+    .btn-primary {
+      background: #0d6efd;
+      color: white;
+      border-color: #0d6efd;
+    }
+    .btn-success {
+      background: #198754;
+      color: white;
+      border-color: #198754;
+    }
+    table.table {
+      width: 100%;
+      border-collapse: collapse;
+      background: white;
+      border-radius: 6px;
+      overflow: hidden;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+    }
+    table.table th, table.table td {
+      padding: 10px 12px;
+      text-align: left;
+      border-bottom: 1px solid #dee2e6;
+      font-size: 13px;
+    }
+    table.table th {
+      background-color: #e9ecef;
+      color: #495057;
+      font-weight: bold;
+    }
+    table.table tr:hover {
+      background-color: #f1f5f9;
+    }
+    .pagination {
+      margin-top: 15px;
+      display: flex;
+      justify-content: center;
+      gap: 5px;
+      align-items: center;
+    }
+    .page-btn {
+      padding: 5px 10px;
+      border: 1px solid #ced4da;
+      background: white;
+      cursor: pointer;
+      border-radius: 4px;
+      font-size: 12px;
+    }
+    .page-btn.active {
+      background: #0d6efd;
+      color: white;
+      border-color: #0d6efd;
+    }
+    .page-btn.disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    /* 模擬彈出的存查歸檔表單 */
+    #archiveModal {
+      display: none;
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      background: white;
+      padding: 20px;
+      border-radius: 8px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+      width: 480px;
+      z-index: 1000;
+      border: 2px solid #0d47a1;
+    }
+    #archiveModal.active {
+      display: block;
+    }
+    .form-group {
+      margin-bottom: 12px;
+    }
+    .form-group label {
+      display: block;
+      font-weight: bold;
+      margin-bottom: 4px;
+      font-size: 13px;
+    }
+    .form-group select, .form-group input {
+      width: 100%;
+      padding: 8px;
+      border: 1px solid #ced4da;
+      border-radius: 4px;
+      box-sizing: border-box;
+    }
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 20px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="header-bar">
+    <h1>🏛️ 臺北市政府電子公文系統 - 待結案公文清單 (模擬測試環境)</h1>
+    <span>測試模式: Local Mock</span>
+  </div>
+
+  <div class="mock-notice">
+    💡 <strong>提示：</strong>本頁面完全模擬真實公文系統之 DOM 結構（包含 <code>#listTBODY</code>、<code>ids</code> 核取方塊、<code>#mainSpan</code> 主旨、分頁與存查表單）。<br>
+    您可直接在此頁面開啟右側 Chrome Extension 側邊欄，測試「抓取清單」、「快速套用分類」與「批次自動歸檔」全流程！
+  </div>
+
+  <!-- 公文系統上方動作列 -->
+  <div class="toolbar">
+    <button class="btn btn-primary" id="btnSaveAction" onclick="doSave()">存查</button>
+    <button class="btn" onclick="alert('轉辦功能')">轉辦</button>
+    <button class="btn" onclick="alert('退件功能')">退件</button>
+    <span style="flex:1;"></span>
+    <button class="btn btn-success" onclick="resetMockData()">🔄 重新載入 20 筆測試公文 (跨兩頁)</button>
+  </div>
+
+  <!-- 公文表格 -->
+  <table class="table">
+    <thead>
+      <tr>
+        <th width="40"><input type="checkbox" id="checkAll"></th>
+        <th width="80">序號</th>
+        <th width="160">文號 / 公文 ID</th>
+        <th>主旨摘要</th>
+        <th width="120">承辦人</th>
+        <th width="120">收文日期</th>
+      </tr>
+    </thead>
+    <tbody id="listTBODY">
+      <!-- 動態填入測試公文 -->
+    </tbody>
+  </table>
+
+  <!-- 分頁控制列 -->
+  <div class="pagination">
+    <button class="page-btn" id="btnFirst" onclick="gotoPage(1)">&lt;&lt; 第一頁</button>
+    <button class="page-btn" id="btnPrev" onclick="gotoPage(currentPage - 1)">&lt; 上一頁</button>
+    <span id="pageIndicator" style="font-size: 13px; margin: 0 10px;">第 1 頁 / 共 2 頁</span>
+    <button class="page-btn" id="btnNext" onclick="gotoPage(currentPage + 1)">下一頁 &gt;</button>
+  </div>
+
+  <!-- 彈出的存查與歸檔表單 -->
+  <div id="archiveModal">
+    <h3 style="margin-top: 0; color: #0d47a1;">📂 公文存查歸檔作業</h3>
+    <div class="form-group">
+      <label>目前歸檔公文 ID：</label>
+      <input type="text" id="modalDocId" readonly style="background: #e9ecef;">
+    </div>
+    <div class="form-group">
+      <button class="btn" id="btnAttachArchive" onclick="openAttachmentArchive()">📎 附件歸檔</button>
+      <span style="font-size:12px; color:#666; margin-left:8px;">(自動化小幫手會自動關閉此彈窗/分頁)</span>
+    </div>
+    <div class="form-group">
+      <label for="q_fsKindno">分類檔號 (q_fsKindno)：</label>
+      <select id="q_fsKindno" name="q_fsKindno">
+        <option value="">-- 請選擇分類號 --</option>
+        <option value="03750401">03750401-資訊研習及競賽(3年)</option>
+        <option value="03750402">03750402-資通安全(3年)</option>
+        <option value="03750403">03750403-資訊教學(5年)</option>
+        <option value="03750404">03750404-資訊設備管理及維護(10年)</option>
+        <option value="03750501">03750501-科學競賽(5年)</option>
+        <option value="03010203">03010203-公文收發(30年)</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label for="q_caseno">案次號 (q_caseno)：</label>
+      <select id="q_caseno" name="q_caseno">
+        <option value="">-- 請選擇案次號 --</option>
+        <option value="1">1 (本案案次)</option>
+        <option value="2">2 (加辦案次)</option>
+      </select>
+    </div>
+    <div class="modal-actions">
+      <button class="btn" onclick="closeArchiveModal()">取消</button>
+      <button class="btn btn-primary" id="btnConfirmSave" onclick="doConfirmSave()">確定存檔</button>
+    </div>
+  </div>
+
+  <script>
+    // 建立 20 筆模擬公文資料（模擬跨頁情況）
+    let allMockDocs = [];
+    let currentPage = 1;
+    const pageSize = 10;
+
+    function resetMockData() {
+      allMockDocs = [];
+      const prefixes = ["府教資", "府人考", "府總庶", "府秘行", "府研計"];
+      const titles = [
+        "函轉教育部辦理115年度全民數位素養推廣競賽計畫，請轉知所屬踴躍報名參加。",
+        "有關115年臺北市政府各級學校資通安全責任等級評估實地稽核作業日程表案。",
+        "為強化公務電子憑證管理及實體卡片防護，請各機關依規辦理清查作業回報。",
+        "檢送「各級學校資訊設備充實與智慧學習教室建置推展計畫」成果調查表乙份。",
+        "轉知行政院國家資通安全會報技術服務中心發布微軟系統高風險安全性弱點通告。",
+        "有關115學年度教師在職進修暨教學專題研習報名注意事項，請查照。",
+        "函送本局辦理資安事件應變演練檢討會議紀錄，請轉知相關同仁卓處。",
+        "轉發國家發展委員會個人資料保護法規宣導手冊，請各科室配合遵循。",
+        "檢送各機關財產物品報廢及堪用品公開拍賣作業規範相關釋疑資料。",
+        "有關本府各一級機關及所屬各校辦公廳舍節能減碳績效考核指標說明。",
+        "轉知臺北市立教育大學辦理創新教學教案設計大賽活動簡章及海報。",
+        "為辦理本年度公務人員考績（核）初審會議，請各室如期造冊送交人事室。",
+        "檢送行政院主計總處修正之支出憑證處理要點修正對照表乙份。",
+        "函轉衛生福利部疾病管制署最新傳染病防治衛教文宣，請協助宣導。",
+        "有關公文線上簽核系統例行性資料庫維護與系統中斷服務公告通知。",
+        "轉發教育部推動校園數位學習精進方案第一期成效報告供參。",
+        "轉發公務人員保障暨培訓委員會公務人員復審決定書查詢系統宣導函。",
+        "檢送本府年度綠色採購執行成果評核績優名單，請依限申請獎勵。",
+        "函送各機關檔案管理作業評鑑指標修正意見調查表，請依式填復。",
+        "轉知內政部移民署防範跨國詐騙宣導圖卡素材，請加強對內對外推廣。"
+      ];
+
+      for (let i = 1; i <= 20; i++) {
+        const p = prefixes[(i - 1) % prefixes.length];
+        const num = String(1150000000 + i);
+        allMockDocs.push({
+          id: `${p}字第${num}號`,
+          title: titles[i - 1]
+        });
+      }
+
+      currentPage = 1;
+      renderTable();
+    }
+
+    function renderTable() {
+      const tbody = document.getElementById('listTBODY');
+      tbody.innerHTML = '';
+
+      const totalPages = Math.ceil(allMockDocs.length / pageSize) || 1;
+      if (currentPage > totalPages) currentPage = totalPages;
+
+      const start = (currentPage - 1) * pageSize;
+      const end = start + pageSize;
+      const currentDocs = allMockDocs.slice(start, end);
+
+      currentDocs.forEach((doc, idx) => {
+        const tr = document.createElement('tr');
+        tr.id = `row_${doc.id}`;
+        tr.innerHTML = `
+          <td><input type="checkbox" name="ids" value="${doc.id}"></td>
+          <td>${start + idx + 1}</td>
+          <td><strong>${doc.id}</strong></td>
+          <td data-th="主旨"><span id="mainSpan">${doc.title}</span></td>
+          <td>承辦員</td>
+          <td>2026/10/30</td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      document.getElementById('pageIndicator').textContent = `第 ${currentPage} 頁 / 共 ${totalPages} 頁 (總計 ${allMockDocs.length} 筆)`;
+      document.getElementById('btnPrev').className = `page-btn ${currentPage <= 1 ? 'disabled' : ''}`;
+      document.getElementById('btnNext').className = `page-btn ${currentPage >= totalPages ? 'disabled' : ''}`;
+    }
+
+    function gotoPage(page) {
+      const totalPages = Math.ceil(allMockDocs.length / pageSize) || 1;
+      if (page < 1 || page > totalPages) return;
+      currentPage = page;
+      renderTable();
+    }
+
+    // 模擬公文系統原生函數
+    window.goPage = gotoPage;
+
+    window.doSave = function() {
+      const checkedCb = document.querySelector('input[name="ids"]:checked');
+      if (!checkedCb) {
+        alert('請先勾選欲存查之公文！');
+        return;
+      }
+      document.getElementById('modalDocId').value = checkedCb.value;
+      document.getElementById('archiveModal').classList.add('active');
+    };
+
+    function closeArchiveModal() {
+      document.getElementById('archiveModal').classList.remove('active');
+    }
+
+    function openAttachmentArchive() {
+      alert('已開啟附件歸檔！(模擬子分頁)');
+    }
+
+    window.doConfirmSave = function() {
+      const docId = document.getElementById('modalDocId').value;
+      const fsCode = document.getElementById('q_fsKindno').value;
+      if (!fsCode) {
+        alert('請選擇分類檔號！');
+        return;
+      }
+
+      // 模擬歸檔成功：將公文從 allMockDocs 中永久移除（實現「自動向前補位」）
+      const beforeCount = allMockDocs.length;
+      allMockDocs = allMockDocs.filter(d => d.id !== docId);
+
+      closeArchiveModal();
+
+      // 重新渲染表格，展現後面的公文自動遞補上來！
+      renderTable();
+      console.log(`[系統模擬] 公文 ${docId} 歸檔完成！剩餘: ${allMockDocs.length} 筆`);
+    };
+
+    // 初始化模擬資料
+    resetMockData();
+  </script>
+</body>
+</html>

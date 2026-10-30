@@ -1,0 +1,61 @@
+{
+  "manifest_version": 3,
+  "name": "臺北市電子公文自動歸檔小幫手",
+  "version": "2.0.0",
+  "description": "專為臺北市政府及所屬各級機關、學校行政同仁設計的電子公文自動歸檔小幫手。一鍵抓取待結案、批次套用分類號、自動完成存查與歸檔。",
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "action": {
+    "default_title": "開啟公文歸檔側邊欄"
+  },
+  "side_panel": {
+    "default_path": "sidepanel/sidepanel.html"
+  },
+  "background": {
+    "service_worker": "background/service-worker.js",
+    "type": "module"
+  },
+  "permissions": [
+    "sidePanel",
+    "tabs",
+    "storage",
+    "scripting",
+    "activeTab"
+  ],
+  "host_permissions": [
+    "https://edoc.gov.taipei/*",
+    "http://localhost/*",
+    "http://127.0.0.1/*"
+  ],
+  "content_scripts": [
+    {
+      "matches": [
+        "https://edoc.gov.taipei/*",
+        "http://localhost/*",
+        "http://127.0.0.1/*"
+      ],
+      "js": [
+        "content/content.js"
+      ],
+      "all_frames": true,
+      "match_about_blank": true,
+      "run_at": "document_idle"
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "content/main-world-bridge.js",
+        "data/master_categories.js"
+      ],
+      "matches": [
+        "https://edoc.gov.taipei/*",
+        "http://localhost/*",
+        "http://127.0.0.1/*"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>電子公文自動歸檔小幫手</title>
+  <link rel="stylesheet" href="sidepanel.css">
+</head>
+<body>
+  <div class="app-container">
+    <!-- 頂部標題列 -->
+    <header class="app-header">
+      <div class="header-main">
+        <h1 class="app-title">📄 公文歸檔小幫手</h1>
+        <span class="version-tag">v2.0</span>
+      </div>
+      <div class="system-status" id="systemStatus">
+        <span class="status-dot"></span>
+        <span class="status-text">正在偵測公文頁面...</span>
+      </div>
+    </header>
+
+    <!-- 第一步：讀取待辦清單 -->
+    <section class="card section-step1">
+      <div class="step-header">
+        <span class="step-badge">步驟 1</span>
+        <h2>讀取待結案清單</h2>
+      </div>
+      <p class="step-tip">請在左側公文頁面切換至「待結案」畫面後，點擊下方按鈕讀取。</p>
+      <div class="action-row">
+        <button id="btnFetchDocs" class="btn btn-primary">
+          <span class="icon">📥</span> 抓取待結案公文清單
+        </button>
+        <span id="docCountBadge" class="count-badge hidden">已抓取 0 筆</span>
+      </div>
+    </section>
+
+    <!-- 第二步：設定分類與檢視清單 -->
+    <section class="card section-step2">
+      <div class="step-header">
+        <span class="step-badge">步驟 2</span>
+        <h2>設定歸檔分類號</h2>
+      </div>
+
+      <!-- 快速統一設定列 -->
+      <div class="quick-batch-bar">
+        <label for="batchCategorySelect">⚡ 快速統一設定：</label>
+        <div class="batch-controls">
+          <select id="batchCategorySelect" class="form-select">
+            <!-- 動態填入常用分類 -->
+          </select>
+          <button id="btnApplyAll" class="btn btn-secondary" title="將上方選定分類套用至下方所有公文">
+            全部套用
+          </button>
+        </div>
+      </div>
+
+      <!-- 公文卡片列表容器 -->
+      <div class="doc-list-wrapper">
+        <div id="docListEmpty" class="list-empty">
+          <div class="empty-icon">📂</div>
+          <p>尚未讀取公文，請先點擊步驟 1 讀取清單。</p>
+        </div>
+        <div id="docListContainer" class="doc-list hidden">
+          <!-- 動態渲染各筆公文 -->
+        </div>
+      </div>
+    </section>
+
+    <!-- 第三步：執行自動歸檔 -->
+    <section class="card section-step3">
+      <div class="step-header">
+        <span class="step-badge">步驟 3</span>
+        <h2>執行自動歸檔</h2>
+      </div>
+      <div class="progress-box hidden" id="progressBox">
+        <div class="progress-bar-container">
+          <div class="progress-bar-fill" id="progressBarFill" style="width: 0%;"></div>
+        </div>
+        <div class="progress-info">
+          <span id="progressText">進度: 0 / 0</span>
+          <span id="progressPercent">0%</span>
+        </div>
+      </div>
+      <button id="btnStartArchive" class="btn btn-accent btn-large" disabled>
+        <span class="icon">⚡</span> 確認分類，開始批次歸檔！
+      </button>
+    </section>
+
+    <!-- 即時日誌面板 (Live Execution Log) -->
+    <section class="card section-log">
+      <div class="log-header">
+        <h3>📋 即時執行日誌</h3>
+        <button id="btnClearLog" class="btn-text">清空</button>
+      </div>
+      <div class="log-console" id="logConsole">
+        <div class="log-line info">[系統] 側邊欄已載入，準備就緒。</div>
+      </div>
+    </section>
+
+    <!-- 底部常用分類管理彈出/展開 -->
+    <footer class="app-footer">
+      <button id="btnManageCategories" class="btn-link">⚙️ 管理常用分類號清單</button>
+    </footer>
+
+    <!-- 分類管理 Modal / Drawer -->
+    <div id="categoryModal" class="modal hidden">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h3>常用分類號設定</h3>
+          <button id="btnCloseModal" class="modal-close">&times;</button>
+        </div>
+        <div class="modal-body">
+          <p class="modal-tip">每行請輸入一個 8 碼分類代碼（例如：03750401）：</p>
+          <textarea id="categoryTextarea" rows="8" class="form-textarea" placeholder="03750401&#10;03750402&#10;03750403"></textarea>
+        </div>
+        <div class="modal-footer">
+          <button id="btnSaveCategories" class="btn btn-primary">儲存設定</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <script type="module" src="sidepanel.js"></script>
+</body>
+</html>
