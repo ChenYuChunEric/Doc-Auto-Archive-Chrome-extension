@@ -11,8 +11,15 @@
     <!-- 頂部標題列 -->
     <header class="app-header">
       <div class="header-main">
-        <h1 class="app-title">📄 公文歸檔小幫手</h1>
-        <span class="version-tag">v2.0</span>
+        <h1 class="app-title clickable" id="headerTitleLink" title="點擊直接在瀏覽器跳轉至臺北市電子公文系統登入頁">
+          📄 公文歸檔小幫手
+        </h1>
+        <div class="header-right-actions">
+          <button id="btnGoEdoc" class="btn-login-edoc" title="在瀏覽器開啟或切換至臺北市電子公文系統登入頁">
+            🔗 前往公文系統
+          </button>
+          <span class="version-tag">v2.1</span>
+        </div>
       </div>
       <div class="system-status" id="systemStatus">
         <span class="status-dot"></span>
@@ -40,6 +47,17 @@
       <div class="step-header">
         <span class="step-badge">步驟 2</span>
         <h2>設定歸檔分類號</h2>
+      </div>
+
+      <!-- 業務群組/身分快速切換列 -->
+      <div class="group-switcher-row">
+        <label for="mainGroupSelect">💼 業務群組：</label>
+        <div class="group-select-wrap">
+          <select id="mainGroupSelect" class="form-select group-select" title="切換當前業務身分或自訂標籤群組">
+            <!-- 動態填入群組 -->
+          </select>
+          <button id="btnQuickManageGroup" class="btn-icon-subtle" title="快速開啟分類群組管理">⚙️</button>
+        </div>
       </div>
 
       <!-- 快速統一設定列 -->
@@ -82,9 +100,14 @@
           <span id="progressPercent">0%</span>
         </div>
       </div>
-      <button id="btnStartArchive" class="btn btn-accent btn-large" disabled>
-        <span class="icon">⚡</span> 確認分類，開始批次歸檔！
-      </button>
+      <div class="step3-actions">
+        <button id="btnStartArchive" class="btn btn-accent btn-large" disabled>
+          <span class="icon">⚡</span> 確認分類，開始批次歸檔！
+        </button>
+        <button id="btnStopArchive" class="btn btn-danger btn-large hidden">
+          <span class="icon">⏹️</span> 停止自動歸檔（安全中止）
+        </button>
+      </div>
     </section>
 
     <!-- 即時日誌面板 (Live Execution Log) -->
@@ -100,22 +123,155 @@
 
     <!-- 底部常用分類管理彈出/展開 -->
     <footer class="app-footer">
-      <button id="btnManageCategories" class="btn-link">⚙️ 管理常用分類號清單</button>
+      <button id="btnManageCategories" class="btn-link">⚙️ 管理常用分類號清單 (全名單搜尋 / 匯出匯入)</button>
     </footer>
 
     <!-- 分類管理 Modal / Drawer -->
     <div id="categoryModal" class="modal hidden">
-      <div class="modal-content">
+      <div class="modal-content modal-large">
         <div class="modal-header">
-          <h3>常用分類號設定</h3>
-          <button id="btnCloseModal" class="modal-close">&times;</button>
+          <div class="modal-title-box">
+            <h3>⚙️ 常用分類號進階管理</h3>
+            <span class="modal-subtitle">個人化專屬檔號設定</span>
+          </div>
+          <button id="btnCloseModal" class="modal-close" title="關閉視窗">&times;</button>
         </div>
+
+        <!-- 導航分頁 Tabs -->
+        <div class="modal-tabs">
+          <button class="modal-tab active" data-tab="tabMyList" id="tabBtnMyList">
+            ⭐ 我的常用清單 <span id="badgeMyListCount" class="tab-badge">0</span>
+          </button>
+          <button class="modal-tab" data-tab="tabDictionary" id="tabBtnDictionary">
+            🔍 全名單辭典 (搜尋新增)
+          </button>
+          <button class="modal-tab" data-tab="tabBackup" id="tabBtnBackup">
+            💾 備份與匯出/匯入
+          </button>
+        </div>
+
         <div class="modal-body">
-          <p class="modal-tip">每行請輸入一個 8 碼分類代碼（例如：03750401）：</p>
-          <textarea id="categoryTextarea" rows="8" class="form-textarea" placeholder="03750401&#10;03750402&#10;03750403"></textarea>
+          <!-- 分頁 1：我的常用清單 -->
+          <div id="tabMyList" class="tab-content active">
+            <!-- 群組選擇與管理列 -->
+            <div class="modal-group-bar">
+              <div class="group-select-field">
+                <label for="modalCurrentGroupSelect">切換群組：</label>
+                <select id="modalCurrentGroupSelect" class="form-select group-select">
+                  <!-- 動態填入群組 -->
+                </select>
+              </div>
+              <div class="group-actions">
+                <button id="btnCreateNewGroup" class="btn-sm btn-subtle" title="新增自訂業務群組/身分標籤">➕ 新增群</button>
+                <button id="btnRenameGroup" class="btn-sm btn-subtle" title="修改當前群組名稱">✏️ 改名</button>
+                <button id="btnDeleteGroup" class="btn-sm btn-danger-subtle" title="刪除當前群組">🗑️ 刪群</button>
+              </div>
+            </div>
+
+            <div class="tab-toolbar">
+              <span class="tab-desc" id="currentGroupDesc">下列為當前群組內的分類號清單：</span>
+              <div class="toolbar-actions">
+                <button id="btnResetDefaultCategories" class="btn-sm btn-subtle" title="將當前群組恢復為預設4項核心檔號">🔄 恢復預設</button>
+                <button id="btnClearAllCategories" class="btn-sm btn-danger-subtle" title="清空當前群組內所有分類號">🧹 清空群內</button>
+              </div>
+            </div>
+
+            <!-- 手動自訂輸入列 -->
+            <div class="custom-add-bar">
+              <input type="text" id="customCodeInput" class="form-input" placeholder="輸入 8 碼代碼 (如 03750401) 加入目前群組..." maxlength="20">
+              <button id="btnAddCustomCode" class="btn btn-primary btn-sm">➕ 加入群組</button>
+            </div>
+
+            <!-- 常用列表展示容器 -->
+            <div id="myCategoryListContainer" class="category-items-container">
+              <!-- 動態生成常用清單 -->
+            </div>
+          </div>
+
+          <!-- 分頁 2：全名單辭典 (搜尋與新增) -->
+          <div id="tabDictionary" class="tab-content">
+            <!-- 辭典加入目標群組選擇器 -->
+            <div class="dict-target-group-bar">
+              <label for="dictTargetGroupSelect">➕ 點擊加入時添入群組：</label>
+              <select id="dictTargetGroupSelect" class="form-select group-select-sm">
+                <!-- 動態填入群組 -->
+              </select>
+            </div>
+
+            <div class="dict-search-bar">
+              <input type="text" id="dictSearchInput" class="form-input" placeholder="🔍 搜尋代碼、業務名稱或年限 (例如: 資安, 採購, 0375, 5年)...">
+              <button id="btnClearSearch" class="btn-clear-search hidden">&times;</button>
+            </div>
+
+            <!-- 科室快速分類標籤 -->
+            <div class="dict-filter-tags" id="dictFilterTags">
+              <button class="tag-btn active" data-filter="ALL">全部</button>
+              <button class="tag-btn" data-filter="INFO">資訊資安</button>
+              <button class="tag-btn" data-filter="GENERAL">總務庶務</button>
+              <button class="tag-btn" data-filter="ACAD">教務教學</button>
+              <button class="tag-btn" data-filter="STUDENT">學務體育</button>
+              <button class="tag-btn" data-filter="HR">人事考勤</button>
+              <button class="tag-btn" data-filter="ACCOUNTING">主計會計</button>
+              <button class="tag-btn" data-filter="COUNSEL">輔導特教</button>
+            </div>
+
+            <div class="dict-result-header">
+              <span id="dictResultCountText">共 0 項分類條目</span>
+              <span class="dict-tip">點擊右側「+ 加入」即可添入個人常用清單</span>
+            </div>
+
+            <!-- 全辭典列表容器 -->
+            <div id="dictListContainer" class="category-items-container dict-scroll">
+              <!-- 動態生成辭典項目 -->
+            </div>
+          </div>
+
+          <!-- 分頁 3：備份與匯出/匯入 -->
+          <div id="tabBackup" class="tab-content">
+            <!-- 匯出區塊 -->
+            <div class="backup-section">
+              <h4 class="section-title">📥 匯出與備份常用清單</h4>
+              <p class="section-desc">將您目前設定的常用分類號匯出儲存，可在換電腦時還原，或直接分享給同科室同仁使用。</p>
+              <div class="backup-btn-group">
+                <button id="btnExportJson" class="btn btn-primary">
+                  <span>💾 匯出 JSON 備份檔</span>
+                </button>
+                <button id="btnExportClipboard" class="btn btn-secondary">
+                  <span>📋 複製代碼至剪貼簿</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- 匯入區塊 -->
+            <div class="backup-section">
+              <h4 class="section-title">📤 匯入分類號清單</h4>
+              <p class="section-desc">支援讀取先前匯出的 JSON 備份檔，或直接於下方貼上每行一個分類代碼。</p>
+              
+              <div class="import-mode-group">
+                <label><input type="radio" name="importMode" value="merge" checked> 追加合併至現有清單</label>
+                <label><input type="radio" name="importMode" value="overwrite"> 完全覆蓋現有清單</label>
+              </div>
+
+              <div class="file-import-row">
+                <input type="file" id="importFileInput" accept=".json,.txt" class="hidden">
+                <button id="btnTriggerFileInput" class="btn btn-secondary">
+                  📂 選擇檔案匯入 (.json / .txt)
+                </button>
+                <span id="importFileStatus" class="file-status"></span>
+              </div>
+
+              <div class="textarea-import-box">
+                <label for="importTextarea">或直接貼上代碼（每行一筆或 JSON）：</label>
+                <textarea id="importTextarea" rows="4" class="form-textarea" placeholder="例如：&#10;03750401&#10;03750402&#10;03010203"></textarea>
+                <button id="btnImportText" class="btn btn-primary btn-sm" style="margin-top: 6px;">確認文字匯入</button>
+              </div>
+            </div>
+          </div>
         </div>
+
         <div class="modal-footer">
-          <button id="btnSaveCategories" class="btn btn-primary">儲存設定</button>
+          <div class="footer-save-tip" id="modalSaveTip">變更已自動同步儲存</div>
+          <button id="btnSaveCategories" class="btn btn-primary">完成並套用</button>
         </div>
       </div>
     </div>
@@ -125,3 +281,4 @@
   <script type="module" src="sidepanel.js"></script>
 </body>
 </html>
+

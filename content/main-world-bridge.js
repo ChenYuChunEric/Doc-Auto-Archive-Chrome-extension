@@ -88,6 +88,16 @@
           break;
         }
 
+        // 5. 觸發原生 jQuery change 事件
+        case 'TRIGGER_CHANGE': {
+          const { selector } = payload;
+          if (window.$ && selector) {
+            window.$(selector).trigger('change');
+            success = true;
+          }
+          break;
+        }
+
         default:
           error = `未知的橋接指令: ${action}`;
       }
@@ -106,3 +116,4 @@
   });
 
 })();
+

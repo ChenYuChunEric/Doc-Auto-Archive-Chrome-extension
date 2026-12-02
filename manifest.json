@@ -28,14 +28,20 @@
   "host_permissions": [
     "https://edoc.gov.taipei/*",
     "http://localhost/*",
-    "http://127.0.0.1/*"
+    "http://localhost:*/*",
+    "http://127.0.0.1/*",
+    "http://127.0.0.1:*/*",
+    "file://*/*"
   ],
   "content_scripts": [
     {
       "matches": [
         "https://edoc.gov.taipei/*",
         "http://localhost/*",
-        "http://127.0.0.1/*"
+        "http://localhost:*/*",
+        "http://127.0.0.1/*",
+        "http://127.0.0.1:*/*",
+        "file://*/*"
       ],
       "js": [
         "content/content.js"
@@ -54,8 +60,12 @@
       "matches": [
         "https://edoc.gov.taipei/*",
         "http://localhost/*",
-        "http://127.0.0.1/*"
+        "http://localhost:*/*",
+        "http://127.0.0.1/*",
+        "http://127.0.0.1:*/*",
+        "file://*/*"
       ]
     }
   ]
 }
+

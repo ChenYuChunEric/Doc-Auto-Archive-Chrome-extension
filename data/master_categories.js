@@ -45,11 +45,24 @@ export const MASTER_CATEGORIES = {
 };
 
 /**
- * 預設常用分類代碼清單
+ * 預設常用分類代碼清單 (資訊業務四項核心檔號)
  */
 export const DEFAULT_FAVORITE_CODES = [
-  "03750401", "03750402", "03750403", "03750404", 
-  "03750501", "03750502", "03010203"
+  "03750401", // 資訊研習及競賽(3年)
+  "03750402", // 資通安全(3年)
+  "03750403", // 資訊教學(5年)
+  "03750404"  // 資訊設備管理及維護(10年)
+];
+
+/**
+ * 預設分類群組結構
+ */
+export const DEFAULT_CATEGORY_GROUPS = [
+  {
+    id: "group_info",
+    name: "本職常用 (資訊業務)",
+    codes: ["03750401", "03750402", "03750403", "03750404"]
+  }
 ];
 
 /**
@@ -61,3 +74,29 @@ export function getCategoryDisplayName(code) {
   if (!code) return "手動處理 (不自動歸檔)";
   return MASTER_CATEGORIES[code] || `${code} (自訂分類號)`;
 }
+
+/**
+ * 解析分類號結構（取得代碼、名稱與保存年限）
+ * @param {string} code - 8碼分類代碼或自訂代碼
+ * @returns {{code: string, name: string, years: string}}
+ */
+export function parseCategoryInfo(code) {
+  const fullText = MASTER_CATEGORIES[code];
+  if (!fullText) {
+    return { code: code, name: `${code} (自訂分類號)`, years: '自訂' };
+  }
+
+  // 格式通常為：03750401-資訊研習及競賽(3年) 或 030106-財產管理目
+  const match = fullText.match(/^([0-9A-Za-z]+)-([^(]+)(?:\((.*?)\))?$/);
+  if (match) {
+    return {
+      code: match[1],
+      name: match[2].trim(),
+      years: match[3] ? match[3].trim() : '未標註'
+    };
+  }
+
+  return { code, name: fullText, years: '未標註' };
+}
+
+
